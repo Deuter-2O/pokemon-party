@@ -32,7 +32,7 @@ const TEAMS = {
         enabled: true,
         name: "망나뇽", gender: "♂", level: 80,
         image: "G04/0407_0f.png",
-        types: ["드래곤", "비행"], teraType: "",
+        types: ["드래곤", "비행"], teraType: "노말",
         ability: { text: "멀티스케일", bold: true },
         item:    { text: "달인의띠", bold: false },
         moves: [
