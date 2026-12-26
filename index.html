@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>포켓몬 파티 · GitHub Pages v9</title>
+<title>포켓몬 파티 · GitHub Pages v10</title>
 
 <!-- ================================================================
-  v9: 트레이너·포켓몬 데이터는 별도의 teams.js 파일에서 관리합니다.
-  두 파일(index.html, teams.js)은 GitHub 저장소 루트에 함께 놓으세요.
-  /?team=main 와 /?team=leader02 주소로 서로 다른 파티를 표시합니다.
-  이미지는 기존 pokemon-party/sprites/ 폴더에서 불러옵니다.
-  변경 작업: teams.js 수정 -> Commit -> Push -> Pages 배포 반영.
+  v10: TRAINERS(트레이너 공통 정보) 및 TEAMS(대전별 파티)는 teams.js에서 관리합니다.
+  index.html과 teams.js는 GitHub 저장소의 README.md와 같은 위치에 두세요.
+  ?team=main, ?team=main_rematch, ?team=leader02 를 시험할 수 있습니다.
+  같은 trainerId에 속한 파티가 둘 이상일 때만 선택 메뉴가 나타납니다.
+  이미지는 기존 pokemon-party/sprites/ 폴더를 그대로 사용합니다.
 ================================================================ -->
 <script src="./teams.js"></script>
 <script>
@@ -71,6 +71,7 @@ const IMAGE_DISPLAY = { targetArea: 13600, sidePadding: 8 };
   --train-font: 13px;
 }
 * { box-sizing: border-box; }
+[hidden] { display:none !important; }
 html { font-family:Pretendard,"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif; color:var(--ink); background:#f8fafc; }
 body { margin:0; }
 .app { width:100%; max-width:1100px; margin:auto; padding:15px; }
@@ -80,13 +81,19 @@ body { margin:0; }
 .toolbar { display:flex; align-items:center; gap:8px; }
 .top-right { font-size:12px; font-weight:750; color:#54657d; background:#e8eef7; padding:6px 11px; border-radius:100px; white-space:nowrap; }
 .team-select { font:inherit; font-size:13px; max-width:150px; border-radius:8px; border:1px solid var(--border); padding:6px 7px; color:var(--ink); background:#fff; }
-/* 트레이너 정보: 3개 항목을 얇은 가로 패널에 배치해 세로 공간을 절약합니다. */
-.trainer-panel { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); background:#fff; border:1px solid var(--border); border-radius:12px; overflow:hidden; margin:0 0 13px; box-shadow:0 2px 9px rgba(31,52,82,.035); }
-.trainer-field { min-width:0; padding:10px 15px 12px; display:flex; flex-direction:column; justify-content:center; gap:3px; }
-.trainer-field + .trainer-field { border-left:1px solid #e7ebf0; }
-.trainer-label { color:#62738b; font-size:11px; font-weight:800; letter-spacing:.02em; }
-.trainer-value { color:var(--ink); font-size:16px; font-weight:800; line-height:1.3; min-height:21px; overflow-wrap:anywhere; }
-.trainer-value.is-empty { color:#9aa7b8; font-weight:600; }
+/* 트레이너는 독립된 상단 행, 대전 정보/장소/승리 보상은 3등분으로 배치합니다. */
+.trainer-panel { background:#fff; border:1px solid var(--border); border-radius:12px; overflow:hidden; margin:0 0 13px; box-shadow:0 2px 9px rgba(31,52,82,.035); }
+.trainer-identity { padding:14px 16px 13px; display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
+.trainer-class { color:#62738b; font-size:12px; font-weight:800; line-height:1.3; }
+.trainer-name { color:var(--ink); font-size:24px; font-weight:850; line-height:1.25; overflow-wrap:anywhere; }
+.battle-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border-top:1px solid #e7ebf0; }
+.battle-field { min-width:0; padding:11px 15px 13px; display:flex; flex-direction:column; justify-content:flex-start; gap:5px; }
+.battle-field + .battle-field { border-left:1px solid #e7ebf0; }
+.battle-field-label { color:#62738b; font-size:11px; font-weight:800; letter-spacing:.02em; }
+.battle-field-value { color:var(--ink); font-size:15px; font-weight:800; line-height:1.35; overflow-wrap:anywhere; }
+.battle-field-value.is-empty { color:#9aa7b8; font-weight:600; }
+.battle-type { color:var(--ink); font-size:15px; font-weight:850; line-height:1.35; }
+.battle-label { color:#566c88; font-size:12px; font-weight:750; line-height:1.3; }
 .team { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; align-items:start; }
 .pokemon-card { position:relative; min-width:0; overflow:hidden; background:#fff; border:1px solid var(--border); border-radius:12px; box-shadow:0 2px 9px rgba(31,52,82,.04); }
 /* 이미지와 이름/레벨/타입을 좌우 50:50 배치합니다.
@@ -99,15 +106,19 @@ body { margin:0; }
 .identity { min-width:0; display:flex; flex-direction:column; justify-content:center; gap:3px; border-left:1px solid #edf0f5; padding:8px 7px; }
 .poke-name { font-size:var(--name-font); font-weight:850; letter-spacing:-.04em; line-height:1.2; overflow-wrap:anywhere; }
 .gender { font-size:11px; font-weight:500; color:#65758a; white-space:nowrap; }
+.poke-form { font-size:11px; font-weight:650; line-height:1.25; color:#667993; overflow-wrap:anywhere; }
 .level { color:#61718a; font-size:var(--level-font); font-weight:750; margin-top:1px; }
 .types { display:flex; flex-wrap:wrap; gap:4px; margin:6px 0 5px; }
 /* 진한 타입색(dark) + 흰색 글자: 19개 타입 모두 동일 규칙. */
 .type { padding:4px 6px; border-radius:5px; font-weight:850; font-size:var(--type-font); line-height:1.16; white-space:nowrap; color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.28); }
 .type-tera { outline:1px solid var(--type-normal); outline-offset:-1px; }
 /* 특성·도구는 이미지 아래 카드 전폭을 사용해 정보 글씨를 크게 유지합니다. */
-.primary-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; min-width:0; padding:9px 10px 10px; border-top:1px solid #e9eef4; }
+.primary-stats { position:relative; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0; min-width:0; padding:9px 10px 10px; border-top:1px solid #e9eef4; }
+/* 세로 구분선은 두 열의 border가 아니라 부모의 정확한 중앙(50%)에 배치합니다. */
+.primary-stats::after { content:""; position:absolute; top:9px; bottom:10px; left:50%; width:1px; background:#e9eef4; transform:translateX(-50%); pointer-events:none; }
 .stat { min-width:0; display:flex; flex-direction:column; gap:3px; font-size:var(--info-font); line-height:1.27; letter-spacing:-.02em; }
-.stat + .stat { border-left:1px solid #e9eef4; padding-left:10px; }
+.stat:first-child { padding-right:10px; }
+.stat:last-child { padding-left:10px; }
 .stat-label { font-size:var(--label-font); color:#64748a; font-weight:700; }
 .stat > span:last-child { overflow-wrap:anywhere; }
 .stat strong { font-weight:900; color:#172943; }
@@ -142,10 +153,12 @@ body { margin:0; }
   .app { padding:10px; }
 }
 @media(max-width:560px) {
-  /* 좁은 화면에서도 트레이너·위치·승리 보상을 각각 정확히 1/3씩 유지합니다. */
-  .trainer-panel { grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .trainer-field { padding:8px 7px 9px; }
-  .trainer-value { font-size:15px; }
+  /* 좁은 화면에서도 하단 세 칸을 같은 너비로 유지합니다. */
+  .trainer-identity { padding:12px 11px 11px; }
+  .trainer-name { font-size:21px; }
+  .battle-field { padding:9px 8px 10px; }
+  .battle-field-value, .battle-type { font-size:13px; }
+  .battle-label { font-size:11px; }
 }
 @media(max-width:500px) {
   .team { grid-template-columns:1fr; gap:10px; }
@@ -168,12 +181,29 @@ body { margin:0; }
       <span class="top-right" id="counter">4 / 6</span>
     </div>
   </header>
-  <section class="trainer-panel" aria-label="트레이너 정보">
-    <div class="trainer-field"><span class="trainer-label">트레이너</span><span class="trainer-value" id="trainer-name">—</span></div>
-    <div class="trainer-field"><span class="trainer-label">위치</span><span class="trainer-value" id="trainer-location">—</span></div>
-    <div class="trainer-field"><span class="trainer-label">승리 보상</span><span class="trainer-value" id="trainer-reward">—</span></div>
+  <section class="trainer-panel" id="trainer-panel" aria-label="트레이너 및 대전 정보">
+    <div class="trainer-identity">
+      <div class="trainer-class" id="trainer-class" hidden></div>
+      <div class="trainer-name" id="trainer-name">—</div>
+    </div>
+    <div class="battle-fields" aria-label="대전 정보, 장소, 승리 보상">
+      <div class="battle-field">
+        <span class="battle-field-label">대전 정보</span>
+        <span class="battle-label" id="battle-label" hidden></span>
+        <span class="battle-type" id="battle-type">—</span>
+      </div>
+      <div class="battle-field">
+        <span class="battle-field-label">장소</span>
+        <span class="battle-field-value" id="trainer-location">—</span>
+      </div>
+      <div class="battle-field">
+        <span class="battle-field-label">승리 보상</span>
+        <span class="battle-field-value" id="trainer-reward">—</span>
+      </div>
+    </div>
   </section>
   <section class="team" id="team" aria-label="포켓몬 파티"></section>
+  <div class="empty" id="team-error" role="alert" hidden></div>
 </main>
 
 <!-- 카드 HTML은 여기 한 장만 정의합니다. 스크립트가 최대 여섯 장을 복제합니다. -->
@@ -183,6 +213,7 @@ body { margin:0; }
       <div class="art-pane"><div class="art-frame"><img class="art" alt="" loading="lazy" /></div></div>
       <div class="identity">
         <div class="poke-name"><span data-field="name"></span> <span class="gender" data-field="gender"></span></div>
+        <div class="poke-form" data-field="form" hidden></div>
         <div class="level" data-field="level"></div>
         <div class="types" data-field="types"></div>
       </div>
@@ -268,6 +299,10 @@ function buildCard(p) {
   card.style.setProperty("--art-background", artBackground(p.types));
   field("name").textContent = p.name || "이름 없음";
   field("gender").textContent = p.gender || "";
+  const formElement = field("form");
+  const formText = String(p.form ?? "").trim();
+  formElement.textContent = formText;
+  formElement.hidden = !formText;
   field("level").textContent = p.level != null ? `Lv.${p.level}` : "Lv.—";
   const picture = card.querySelector(".art");
   picture.dataset.imageScale = Number(p.imageScale) || 1;
@@ -309,52 +344,99 @@ function buildCard(p) {
   writeEmphasis(field("ev"), p.training?.ev);
   return card;
 }
-function renderTeam(id) {
-  const team = TEAMS[id] || TEAMS[DEFAULT_TEAM] || Object.values(TEAMS)[0];
-  if (!team) return;
-  // 트레이너 정보도 TEAMS 안의 데이터만 교체하면 자동 갱신됩니다.
-  for (const [key, elementId] of [
-    ["name", "trainer-name"],
-    ["location", "trainer-location"],
-    ["reward", "trainer-reward"]
-  ]) {
-    const el = document.getElementById(elementId);
-    const value = String(team.trainer?.[key] ?? "").trim();
-    el.textContent = value || "—";
-    el.classList.toggle("is-empty", !value);
+// 데이터와 화면을 분리했습니다. 팀을 바꿔도 동일한 트레이너 소속 파티만 메뉴에 나타납니다.
+const selector = document.getElementById("team-select");
+const teamIds = Object.keys(TEAMS);
+const teamContainer = document.getElementById("team");
+const teamError = document.getElementById("team-error");
+
+function setOptionalText(id, value) {
+  const element = document.getElementById(id);
+  const text = String(value ?? "").trim();
+  element.textContent = text;
+  element.hidden = !text;
+}
+function setInfoText(id, value) {
+  const element = document.getElementById(id);
+  const text = String(value ?? "").trim();
+  element.textContent = text || "—";
+  element.classList.toggle("is-empty", !text);
+}
+function configureTeamSelector(currentTeamId, trainerId) {
+  const siblings = teamIds.filter(id => TEAMS[id]?.trainerId === trainerId);
+  selector.replaceChildren();
+  selector.hidden = siblings.length <= 1;
+  if (siblings.length <= 1) return;
+  for (const id of siblings) {
+    const option = document.createElement("option");
+    option.value = id;
+    option.textContent = TEAMS[id].battleLabel || TEAMS[id].title || id;
+    selector.append(option);
   }
+  selector.value = currentTeamId;
+}
+function showTeamError(message) {
+  document.getElementById("trainer-panel").hidden = true;
+  document.getElementById("counter").hidden = true;
+  selector.hidden = true;
+  teamContainer.replaceChildren();
+  teamError.hidden = false;
+  teamError.textContent = message;
+  document.getElementById("title").textContent = "파티를 찾을 수 없습니다";
+  document.getElementById("subtitle").textContent = "POKÉMON PARTY";
+  document.title = "파티를 찾을 수 없습니다 · 포켓몬 카드";
+}
+function renderTeam(id) {
+  const team = Object.prototype.hasOwnProperty.call(TEAMS, id) ? TEAMS[id] : null;
+  if (!team) {
+    showTeamError(`파티 ID '${id}'에 해당하는 데이터가 없습니다. 주소의 ?team= 값을 확인해 주세요.`);
+    return;
+  }
+  const trainer = TRAINERS[team.trainerId];
+  if (!trainer) {
+    showTeamError(`'${id}' 파티의 trainerId에 해당하는 트레이너 정보가 없습니다.`);
+    return;
+  }
+  if (!String(team.battleType ?? "").trim()) {
+    showTeamError(`'${id}' 파티의 배틀 방식(battleType)을 입력해 주세요.`);
+    return;
+  }
+  document.getElementById("trainer-panel").hidden = false;
+  document.getElementById("counter").hidden = false;
+  teamError.hidden = true;
+  setOptionalText("trainer-class", trainer.trainerClass);
+  setInfoText("trainer-name", trainer.name);
+  setOptionalText("battle-label", team.battleLabel);
+  document.getElementById("battle-type").textContent = team.battleType;
+  setInfoText("trainer-location", team.location);
+  setInfoText("trainer-reward", team.reward);
   document.getElementById("title").textContent = team.title || "포켓몬 파티";
-  document.getElementById("subtitle").textContent = team.subtitle || "MY POKÉMON PARTY";
+  document.getElementById("subtitle").textContent = team.subtitle || "NPC TRAINER PARTY";
   const pokemon = (team.pokemon || []).filter(p => p.enabled !== false).slice(0,6);
   document.getElementById("counter").textContent = `${pokemon.length} / 6`;
-  const container = document.getElementById("team");
-  container.replaceChildren(...pokemon.map(buildCard));
+  teamContainer.replaceChildren(...pokemon.map(buildCard));
   if (pokemon.length === 0) {
-    const empty = document.createElement("div"); empty.className="empty";
-    empty.textContent = "팀 데이터 영역에 포켓몬을 추가해 주세요.";
-    container.append(empty);
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "이 대결에 표시할 포켓몬이 없습니다.";
+    teamContainer.append(empty);
   }
-  document.title = `${team.title || "포켓몬 파티"} · 포켓몬 카드`;
+  configureTeamSelector(id, team.trainerId);
+  document.title = `${trainer.name || "트레이너"} · ${team.title || "포켓몬 파티"}`;
+  requestAnimationFrame(() => document.querySelectorAll('.art').forEach(normalizeSprite));
 }
-const teamIds = Object.keys(TEAMS);
-const selector = document.getElementById("team-select");
-if (teamIds.length > 1) {
-  selector.hidden = false;
-  teamIds.forEach(id => {
-    const el = document.createElement("option"); el.value=id;
-    el.textContent = TEAMS[id].title || id; selector.append(el);
-  });
-}
-const searchId = new URLSearchParams(window.location.search).get("team");
-const currentId = teamIds.includes(searchId) ? searchId : (teamIds.includes(DEFAULT_TEAM) ? DEFAULT_TEAM : teamIds[0]);
-selector.value = currentId;
+// URL의 team ID가 잘못되었을 때 다른 트레이너의 파티를 대체 표시하지 않습니다.
+const requestedId = new URLSearchParams(window.location.search).get("team");
+const initialId = requestedId === null ? DEFAULT_TEAM : requestedId;
 selector.addEventListener("change", () => {
-  renderTeam(selector.value);
-  try { const u=new URL(window.location.href); u.searchParams.set("team",selector.value); history.replaceState(null,"",u.href); } catch (_) {}
+  const nextId = selector.value;
+  renderTeam(nextId);
+  const url = new URL(window.location.href);
+  url.searchParams.set("team", nextId);
+  history.replaceState(null, "", url.href);
 });
-renderTeam(currentId);
-requestAnimationFrame(() => document.querySelectorAll('.art').forEach(normalizeSprite));
-window.addEventListener('resize', () => document.querySelectorAll('.art').forEach(normalizeSprite));
+renderTeam(initialId);
+window.addEventListener("resize", () => document.querySelectorAll('.art').forEach(normalizeSprite));
 </script>
 </body>
 </html>
