@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>포켓몬 파티 · GitHub Pages v8</title>
+
+<!-- ====================================================================
+  ① 데이터 영역 — 트레이너 및 포켓몬 정보를 교체할 때 이곳만 수정하세요.
+
+  팀 식별자 (예: main)를 늘리면 하나의 HTML로 여러 팀을 관리할 수 있습니다.
+  사이트 주소 뒤에 ?team=main 을 붙이면 해당 팀이 표시됩니다.
+
+  타입 색상: 팀 데이터 아래의 TYPE_PALETTE 기준 색상표를 공통 사용합니다.
+  페이지 상단: 트레이너 이름 / 위치 / 보상 정보를 한 줄로 표시합니다.
+  카드 상단: 1:1 이미지 50% / 이름·레벨·타입 50%; 특성·도구는 그 아래
+  카드 하단: 기술 4개는 항상 표시하며, 육성 정보만 접을 수 있습니다.
+
+  이미지 입력법 (GitHub 저장소의 실제 폴더 구조 기준)
+    image: "G04/0407_0f.png" → ./pokemon-party/sprites/G04/0407_0f.png
+    image: "G03/0330_0.png"  → ./pokemon-party/sprites/G03/0330_0.png
+    image: "https://..." → 직접 지정한 이미지 URL도 가능
+  GitHub Pages 사이트의 최상위 index.html로 올려 사용합니다.
+
+  볼드 입력법
+    bold: true  → 굵게 표시
+    bold: false → 일반 표시
+
+  표시 여부 입력법
+    enabled: true  → 카드 표시
+    enabled: false → 카드 숨김 (데이터는 유지)
+    enabled 생략     → 기본적으로 카드 표시
+
+  기술은 네 개, 표시되는 포켓몬은 최대 여섯 마리입니다.
+  참고: 이 파일에는 PNG 이미지 데이터가 내장되어 있지 않습니다.
+  참고: GitHub Pages에서 index.html을 게시하고 노션에는 Pages 주소를 임베드합니다.
+        데이터를 수정했다면 Commit / Push를 해야 반영됩니다.
+==================================================================== -->
+<script>
+const DEFAULT_TEAM = "main";
+
+// ═══════════════════════════════════════════════════════════════
+// ① 팀 데이터 — 파티 내용을 바꿀 때는 이 부분만 편집하세요.
+// ═══════════════════════════════════════════════════════════════
+const TEAMS = {
+  main: {
+    title: "포켓몬 파티 구성 · GitHub 이미지 연결 시험",
+    subtitle: "MY POKÉMON PARTY",
+    // ── 트레이너 정보 (모두 텍스트로 입력, 비워두면 — 표시) ──
+    trainer: {
+      name: "",
+      location: "",
+      reward: ""
+    },
+    pokemon: [
+      {
+        enabled: true,
+        name: "망나뇽", gender: "♂", level: 80,
+        image: "G04/0407_0f.png",
+        types: ["드래곤", "비행"], teraType: "",
+        ability: { text: "멀티스케일", bold: true },
+        item:    { text: "달인의띠", bold: false },
+        moves: [
+          { text: "폭풍", type: "비행", bold: false },
+          { text: "와이드브레이커", type: "드래곤", bold: false },
+          { text: "번개", type: "전기", bold: false },
+          { text: "신속", type: "노말", bold: true }
+        ],
+        training: {
+          nature: { text: "냉정", bold: false },
+          iv:     { text: "6V", bold: false },
+          ev:     { text: "HC252 S4", bold: false }
+        }
+      },
+      {
+        enabled: true,
+        name: "왕구리", gender: "♂", level: 80,
+        image: "G03/0330_0.png",
+        types: ["물"], teraType: "",
+        ability: { text: "잔비", bold: false },
+        item:    { text: "초나열매", bold: false },
+        moves: [
+          { text: "웨더볼", type: "물", bold: false },
+          { text: "냉동빔", type: "얼음", bold: false },
+          { text: "사이코키네시스", type: "에스퍼", bold: false },
+          { text: "도우미", type: "노말", bold: false }
+        ],
+        training: {
+          nature: { text: "조심", bold: false },
+          iv: { text: "6V", bold: false },
+          ev: { text: "HB252 S4", bold: false }
+        }
+      },
+      {
+        enabled: true,
+        name: "폴리곤Z", gender: "", level: 81,
+        image: "G04/0445_0.png",
+        types: ["노말"], teraType: "",
+        ability: { text: "적응력", bold: true },
+        item:    { text: "생명의구슬", bold: true },
+        moves: [
+          { text: "파괴광선", type: "노말", bold: true },
+          { text: "10만볼트", type: "전기", bold: false },
+          { text: "냉동빔", type: "얼음", bold: false },
+          { text: "섀도볼", type: "고스트", bold: false }
+        ],
+        training: {
+          nature: { text: "겁쟁이", bold: false },
+          iv: { text: "6V", bold: false },
+          ev: { text: "CS252 B4", bold: false }
+        }
+      },
+      {
+        enabled: true,
+        name: "어흥염", gender: "♂", level: 81,
+        image: "G04/0462_0.png",
+        types: ["불꽃", "악"], teraType: "",
+        ability: { text: "위협", bold: true },
+        item:    { text: "자몽열매", bold: false },
+        moves: [
+          { text: "플레어드라이브", type: "불꽃", bold: false },
+          { text: "DD래리어트", type: "악", bold: false },
+          { text: "깨트리기", type: "격투", bold: false },
+          { text: "속이기", type: "노말", bold: true }
+        ],
+        training: {
+          nature: { text: "고집", bold: false },
+          iv: { text: "6V", bold: false },
+          ev: { text: "HA252 S4", bold: false }
+        }
+      },
+      {
+        enabled: false,
+        name: "오롱털", gender: "♂", level: 81,
+        image: "G08/0861_0.png",
+        types: ["악", "페어리"], teraType: "",
+        ability: { text: "짓궂은마음", bold: false },
+        item:    { text: "기합의띠", bold: false },
+        moves: [
+          { text: "소울크래시", type: "페어리", bold: false },
+          { text: "기습", type: "악", bold: true },
+          { text: "리플렉터", type: "에스퍼", bold: false },
+          { text: "빛의장막", type: "에스퍼", bold: false }
+        ],
+        training: {
+          nature: { text: "장난꾸러기", bold: false },
+          iv: { text: "6V", bold: false },
+          ev: { text: "HB252 D4", bold: false }
+        }
+      },
+      {
+        enabled: false,
+        name: "과미드라", gender: "♂", level: 82,
+        image: "G09/1019_0.png",
+        types: ["풀", "드래곤"], teraType: "격투",
+        ability: { text: "감미로운꿀", bold: false },
+        item:    { text: "돌격조끼", bold: false },
+        moves: [
+          { text: "번덕레이저", type: "드래곤", bold: true },
+          { text: "테라버스트", type: "격투", bold: false },
+          { text: "대지의힘", type: "땅", bold: false },
+          { text: "자이로볼", type: "강철", bold: false }
+        ],
+        training: {
+          nature: { text: "조심", bold: false },
+          iv: { text: "6V", bold: false },
+          ev: { text: "HC252 D4", bold: false }
+        }
+      }
+    ]
+  }
+
+  // 두 번째 팀을 만들 때는 main 팀 블록을 복사한 뒤,
+  // 고유한 ID (예: rain)로 추가하십시오.
+  // 노션에서 ?team=rain 주소를 사용하면 두 번째 팀이 보입니다.
+};
+
+// ═══════════════════════════════════════════════════════════════
+// ② 공통 기준 데이터 및 UI 설정 (일반적인 팀 교체 시 수정하지 않음)
+// ═══════════════════════════════════════════════════════════════
+// [GitHub 이미지 기준 폴더] 저장소 루트에 index.html을 올렸을 때의 상대 경로입니다.
+// 실제 업로드 구조: pokemon-party / sprites / G01 ~ G09
+const SPRITE_BASE = "./pokemon-party/sprites/";
+
+// ────────────────────────────────────────────────────────────────
+// [공통 기준 데이터] 타입별 색상표 — 팀 데이터 아래에 배치
+// 이 색상표는 개별 팀 편집 항목이 아닙니다. 모든 팀에 공통 적용됩니다.
+// ────────────────────────────────────────────────────────────────
+const TYPE_PALETTE = {
+  "노말": { light: "#C1C2C1", normal: "#9FA19F", dark: "#676967" },
+  "불꽃": { light: "#EF7374", normal: "#E62829", dark: "#961A1B" },
+  "물": { light: "#74ACF5", normal: "#2980EF", dark: "#1B539B" },
+  "전기": { light: "#FCD659", normal: "#FAC000", dark: "#A37D00" },
+  "풀": { light: "#82C274", normal: "#3FA129", dark: "#29691B" },
+  "얼음": { light: "#81DFF7", normal: "#3DCEF3", dark: "#28869E" },
+  "격투": { light: "#FFAC59", normal: "#FF8000", dark: "#A65300" },
+  "독": { light: "#B884DD", normal: "#9141CB", dark: "#5E2A84" },
+  "땅": { light: "#B88E6F", normal: "#915121", dark: "#5E3515" },
+  "비행": { light: "#ADD2F5", normal: "#81B9EF", dark: "#54789B" },
+  "에스퍼": { light: "#F584A8", normal: "#EF4179", dark: "#9B2A4F" },
+  "벌레": { light: "#B8C26A", normal: "#91A119", dark: "#5E6910" },
+  "바위": { light: "#CBC7AD", normal: "#AFA981", dark: "#726E54" },
+  "고스트": { light: "#A284A2", normal: "#704170", dark: "#492A49" },
+  "드래곤": { light: "#8D98EC", normal: "#5060E1", dark: "#343E92" },
+  "악": { light: "#998B8C", normal: "#624D4E", dark: "#403233" },
+  "강철": { light: "#98C2D1", normal: "#60A1B8", dark: "#3E6978" },
+  "페어리": { light: "#F5A2F5", normal: "#EF70EF", dark: "#9B499B" },
+  "???": { light: "#9DC1B7", normal: "#68A090", dark: "#44685E" }
+};
+
+// [공통 설정] 이미지 자동 크기 정규화: 모든 포켓몬에 공통 적용
+// targetArea 수치를 올리면 이미지들이 커집니다. 잘림을 피하도록 자동 제한합니다.
+const IMAGE_DISPLAY = { targetArea: 13600, sidePadding: 8 };
+
+</script>
+
+<!-- ====================== ③ 디자인 영역 (CSS) ====================== -->
+<style>
+:root {
+  --ink: #253146;
+  --muted: #65758a;
+  --border: #dce3ed;
+  /* 이 구역은 전체 텍스트 크기를 조정하는 공통 설정입니다. */
+  --name-font: 16px;
+  --level-font: 13px;
+  --type-font: 12px;
+  --label-font: 12px;
+  --info-font: 14px;
+  --move-font: 13px;
+  --train-font: 13px;
+}
+* { box-sizing: border-box; }
+html { font-family:Pretendard,"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif; color:var(--ink); background:#f8fafc; }
+body { margin:0; }
+.app { width:100%; max-width:1100px; margin:auto; padding:15px; }
+.top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:13px; }
+.eyebrow { font-size:11px; letter-spacing:.13em; color:#65758d; font-weight:750; }
+.title { font-size:22px; font-weight:850; line-height:1.3; margin-top:3px; }
+.toolbar { display:flex; align-items:center; gap:8px; }
+.top-right { font-size:12px; font-weight:750; color:#54657d; background:#e8eef7; padding:6px 11px; border-radius:100px; white-space:nowrap; }
+.team-select { font:inherit; font-size:13px; max-width:150px; border-radius:8px; border:1px solid var(--border); padding:6px 7px; color:var(--ink); background:#fff; }
+/* 트레이너 정보: 3개 항목을 얇은 가로 패널에 배치해 세로 공간을 절약합니다. */
+.trainer-panel { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); background:#fff; border:1px solid var(--border); border-radius:12px; overflow:hidden; margin:0 0 13px; box-shadow:0 2px 9px rgba(31,52,82,.035); }
+.trainer-field { min-width:0; padding:10px 15px 12px; display:flex; flex-direction:column; justify-content:center; gap:3px; }
+.trainer-field + .trainer-field { border-left:1px solid #e7ebf0; }
+.trainer-label { color:#62738b; font-size:11px; font-weight:800; letter-spacing:.02em; }
+.trainer-value { color:var(--ink); font-size:16px; font-weight:800; line-height:1.3; min-height:21px; overflow-wrap:anywhere; }
+.trainer-value.is-empty { color:#9aa7b8; font-weight:600; }
+.team { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; align-items:start; }
+.pokemon-card { position:relative; min-width:0; overflow:hidden; background:#fff; border:1px solid var(--border); border-radius:12px; box-shadow:0 2px 9px rgba(31,52,82,.04); }
+/* 이미지와 이름/레벨/타입을 좌우 50:50 배치합니다.
+   좌측 이미지 슬롯은 항상 가로:세로 1:1이며, 우측 정보가 길어져도 늘어나지 않습니다. */
+.card-header { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; border-top:4px solid var(--accent-normal); background:#fff; }
+.art-pane { position:relative; min-width:0; aspect-ratio:1 / 1; background:var(--art-background, #fff); overflow:hidden; }
+/* imageScale과 자동 정규화 기능은 유지. 이미지는 원래 비율대로 슬롯 안에 맞춥니다. */
+.art-frame { position:absolute; inset:4px; display:flex; align-items:center; justify-content:center; }
+.art { display:block; width:auto; height:auto; max-width:100%; max-height:100%; object-fit:contain; background:transparent; }
+.identity { min-width:0; display:flex; flex-direction:column; justify-content:center; gap:3px; border-left:1px solid #edf0f5; padding:8px 7px; }
+.poke-name { font-size:var(--name-font); font-weight:850; letter-spacing:-.04em; line-height:1.2; overflow-wrap:anywhere; }
+.gender { font-size:11px; font-weight:500; color:#65758a; white-space:nowrap; }
+.level { color:#61718a; font-size:var(--level-font); font-weight:750; margin-top:1px; }
+.types { display:flex; flex-wrap:wrap; gap:4px; margin:6px 0 5px; }
+/* 진한 타입색(dark) + 흰색 글자: 19개 타입 모두 동일 규칙. */
+.type { padding:4px 6px; border-radius:5px; font-weight:850; font-size:var(--type-font); line-height:1.16; white-space:nowrap; color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.28); }
+.type-tera { outline:1px solid var(--type-normal); outline-offset:-1px; }
+/* 특성·도구는 이미지 아래 카드 전폭을 사용해 정보 글씨를 크게 유지합니다. */
+.primary-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; min-width:0; padding:9px 10px 10px; border-top:1px solid #e9eef4; }
+.stat { min-width:0; display:flex; flex-direction:column; gap:3px; font-size:var(--info-font); line-height:1.27; letter-spacing:-.02em; }
+.stat + .stat { border-left:1px solid #e9eef4; padding-left:10px; }
+.stat-label { font-size:var(--label-font); color:#64748a; font-weight:700; }
+.stat > span:last-child { overflow-wrap:anywhere; }
+.stat strong { font-weight:900; color:#172943; }
+/* 기술 4개는 카드 전체 너비에서 2x2로 표시; 기존 볼드 강조 유지. */
+.moves { padding:10px 9px 11px; border-top:1px solid #e9eef4; }
+.move-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.move { min-height:37px; display:flex; align-items:center; justify-content:center; text-align:center; padding:7px 3px; border:2px solid var(--move-color, #dfe6ef); border-radius:7px; background:#fff; font-size:var(--move-font); letter-spacing:-.035em; line-height:1.18; overflow-wrap:anywhere; }
+.move strong { font-weight:900; color:#000000; }
+.training { border-top:1px solid #e9edf2; background:#fbfcfe; }
+.training summary { cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:4px; list-style:none; padding:12px 11px; font-size:var(--train-font); font-weight:750; color:#546982; user-select:none; }
+.training summary::-webkit-details-marker { display:none; }
+.training summary:hover { background:#f1f5fa; }
+.chev { display:inline-block; transition:transform .18s; font-size:16px; line-height:1; }
+.training[open] .chev { transform:rotate(180deg); }
+.train-details { display:grid; gap:8px; padding:2px 12px 14px; }
+.train-details > div { display:flex; justify-content:space-between; gap:8px; font-size:13px; }
+.train-details > div span { color:#61748e; }
+.train-details strong { font-size:13px; font-weight:800; }
+.hint { color:#64748b; font-size:12px; line-height:1.6; margin-top:11px; }
+.empty { border:1px dashed var(--border); border-radius:12px; padding:24px; color:var(--muted); text-align:center; background:#fff; }
+@media(min-width:880px) {
+  .identity { padding:12px; }
+  :root { --name-font:18px; --info-font:15px; --move-font:14px; --type-font:12px; }
+}
+@media(max-width:780px) {
+  .app { padding:12px; }
+  .team { gap:8px; }
+  .identity { padding:8px 6px; }
+}
+@media(max-width:690px) {
+  .team { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .app { padding:10px; }
+}
+@media(max-width:560px) {
+  /* 좁은 화면에서도 트레이너·위치·승리 보상을 각각 정확히 1/3씩 유지합니다. */
+  .trainer-panel { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .trainer-field { padding:8px 7px 9px; }
+  .trainer-value { font-size:15px; }
+}
+@media(max-width:500px) {
+  .team { grid-template-columns:1fr; gap:10px; }
+  .identity { padding:12px; }
+  :root { --name-font:18px; --info-font:15px; --move-font:14px; --type-font:12px; --label-font:12px; --train-font:13px; }
+}
+</style>
+</head>
+
+<!-- ====================== ④ HTML 본체 — 구조 변경 시만 수정 ====================== -->
+<body>
+<main class="app">
+  <header class="top">
+    <div>
+      <div class="eyebrow" id="subtitle">MY POKÉMON PARTY</div>
+      <div class="title" id="title">포켓몬 파티 구성</div>
+    </div>
+    <div class="toolbar">
+      <select class="team-select" id="team-select" aria-label="파티 선택" hidden></select>
+      <span class="top-right" id="counter">4 / 6</span>
+    </div>
+  </header>
+  <section class="trainer-panel" aria-label="트레이너 정보">
+    <div class="trainer-field"><span class="trainer-label">트레이너</span><span class="trainer-value" id="trainer-name">—</span></div>
+    <div class="trainer-field"><span class="trainer-label">위치</span><span class="trainer-value" id="trainer-location">—</span></div>
+    <div class="trainer-field"><span class="trainer-label">승리 보상</span><span class="trainer-value" id="trainer-reward">—</span></div>
+  </section>
+  <section class="team" id="team" aria-label="포켓몬 파티"></section>
+</main>
+
+<!-- 카드 HTML은 여기 한 장만 정의합니다. 스크립트가 최대 여섯 장을 복제합니다. -->
+<template id="pokemon-template">
+  <article class="pokemon-card">
+    <div class="card-header">
+      <div class="art-pane"><div class="art-frame"><img class="art" alt="" loading="lazy" /></div></div>
+      <div class="identity">
+        <div class="poke-name"><span data-field="name"></span> <span class="gender" data-field="gender"></span></div>
+        <div class="level" data-field="level"></div>
+        <div class="types" data-field="types"></div>
+      </div>
+    </div>
+    <div class="primary-stats">
+      <div class="stat"><span class="stat-label">특성</span><span data-field="ability"></span></div>
+      <div class="stat"><span class="stat-label">도구</span><span data-field="item"></span></div>
+    </div>
+    <div class="moves">
+      <div class="move-grid" data-field="moves"></div>
+    </div>
+    <details class="training">
+      <summary><span>육성 정보</span><span class="chev" aria-hidden="true">⌄</span></summary>
+      <div class="train-details">
+        <div><span>성격</span><span data-field="nature"></span></div>
+        <div><span>개체치</span><span data-field="iv"></span></div>
+        <div><span>노력치</span><span data-field="ev"></span></div>
+      </div>
+    </details>
+  </article>
+</template>
+
+<!-- 이미지는 GitHub의 sprites/에서 불러옵니다. (PNG 내장 없음) -->
+
+<!-- ====================== ⑤ 렌더링 영역 — 보통 수정하지 않음 ====================== -->
+<script>
+function labelText(value) {
+  return typeof value === "object" && value !== null ? String(value.text ?? "—") : String(value ?? "—");
+}
+function writeEmphasis(node, value) {
+  const el = document.createElement(value && typeof value === "object" && value.bold ? "strong" : "span");
+  el.textContent = labelText(value);
+  node.replaceChildren(el);
+}
+function imageSource(value) {
+  if (typeof value !== "string" || !value.trim()) return "";
+  // 외부 URL 또는 상대경로를 직접 작성한 경우에는 그대로 사용합니다.
+  if (/^(https?:\/\/|data:image\/|\.\/?|\/)/i.test(value)) return value;
+  // 예: G04/0407_0f.png -> ./pokemon-party/sprites/G04/0407_0f.png
+  return `${SPRITE_BASE}${value.replace(/^\/+/, "")}`;
+}
+function typePalette(type) {
+  return TYPE_PALETTE[type] || { light: "#DDE2E9", normal: "#748093", dark: "#354055" };
+}
+function moveType(value) {
+  return typeof value === "object" && value !== null ? String(value.type ?? "") : "";
+}
+function artBackground(types) {
+  const safe = Array.isArray(types) ? types.filter(Boolean) : [];
+  if (safe.length >= 2) {
+    const first = typePalette(safe[0]).light;
+    const second = typePalette(safe[1]).light;
+    return `linear-gradient(90deg, ${first} 0%, ${first} 46%, ${second} 54%, ${second} 100%)`;
+  }
+  if (safe.length === 1) return typePalette(safe[0]).light;
+  return "#ffffff";
+}
+// 이미지의 원본 비율을 유지하면서 화면에서 차지하는 면적을 균형 있게 조절합니다.
+// 넓은 포켓몬은 가로 폭, 키가 큰 포켓몬은 세로 길이를 기준으로 제한합니다.
+// 특정 포켓몬만 별도로 조정할 경우 데이터에 imageScale: 1.05 등을 추가할 수 있습니다.
+function normalizeSprite(img) {
+  if (!img.naturalWidth || !img.naturalHeight) return;
+  const pane = img.closest('.art-pane');
+  const frame = img.parentElement;
+  if (!pane || !frame) return;
+  const ratio = img.naturalWidth / img.naturalHeight;
+  const manual = Number(img.dataset.imageScale) || 1;
+  const area = IMAGE_DISPLAY.targetArea * manual * manual;
+  const w = Math.sqrt(area * ratio), h = Math.sqrt(area / ratio);
+  const maxW = Math.max(1, pane.clientWidth - IMAGE_DISPLAY.sidePadding);
+  const maxH = Math.max(1, frame.clientHeight - 4);
+  const zoom = Math.min(1, maxW/w, maxH/h);
+  img.style.width = `${Math.round(w * zoom)}px`;
+  img.style.height = `${Math.round(h * zoom)}px`;
+}
+function buildCard(p) {
+  const card = document.querySelector("#pokemon-template").content.firstElementChild.cloneNode(true);
+  const field = key => card.querySelector(`[data-field="${key}"]`);
+  const mainColor = typePalette(p.types?.[0]);
+  card.style.setProperty("--accent-normal", mainColor.normal);
+  card.style.setProperty("--accent-light", mainColor.light);
+  card.style.setProperty("--accent-dark", mainColor.dark);
+  card.style.setProperty("--art-background", artBackground(p.types));
+  field("name").textContent = p.name || "이름 없음";
+  field("gender").textContent = p.gender || "";
+  field("level").textContent = p.level != null ? `Lv.${p.level}` : "Lv.—";
+  const picture = card.querySelector(".art");
+  picture.dataset.imageScale = Number(p.imageScale) || 1;
+  picture.onload = () => normalizeSprite(picture);
+  picture.src = imageSource(p.image);
+  picture.alt = `${p.name || "포켓몬"} 이미지`;
+  picture.onerror = () => { picture.removeAttribute("src"); picture.alt = "이미지 경로를 확인해 주세요"; };
+  const typesBox = field("types");
+  for (const type of p.types || []) {
+    const el = document.createElement("span"); el.className = "type";
+    const paint = typePalette(type);
+    el.style.background = paint.dark;
+    el.style.color = "#FFFFFF";
+    el.textContent = type;
+    typesBox.append(el);
+  }
+  if (p.teraType) {
+    const el = document.createElement("span"); el.className = "type type-tera";
+    const paint = typePalette(p.teraType);
+    el.style.setProperty("--type-light", paint.light);
+    el.style.setProperty("--type-normal", paint.normal);
+    el.style.setProperty("--type-dark", paint.dark);
+    el.style.background = paint.dark;
+    el.style.color = "#FFFFFF";
+    el.textContent = `T ${p.teraType}`;
+    typesBox.append(el);
+  }
+  writeEmphasis(field("ability"), p.ability);
+  writeEmphasis(field("item"), p.item);
+  const movesBox = field("moves");
+  for (const move of (p.moves || []).slice(0,4)) {
+    const item = document.createElement("div"); item.className = "move";
+    const movePaint = typePalette(moveType(move));
+    item.style.setProperty("--move-color", movePaint.normal);
+    writeEmphasis(item, move); movesBox.append(item);
+  }
+  writeEmphasis(field("nature"), p.training?.nature);
+  writeEmphasis(field("iv"), p.training?.iv);
+  writeEmphasis(field("ev"), p.training?.ev);
+  return card;
+}
+function renderTeam(id) {
+  const team = TEAMS[id] || TEAMS[DEFAULT_TEAM] || Object.values(TEAMS)[0];
+  if (!team) return;
+  // 트레이너 정보도 TEAMS 안의 데이터만 교체하면 자동 갱신됩니다.
+  for (const [key, elementId] of [
+    ["name", "trainer-name"],
+    ["location", "trainer-location"],
+    ["reward", "trainer-reward"]
+  ]) {
+    const el = document.getElementById(elementId);
+    const value = String(team.trainer?.[key] ?? "").trim();
+    el.textContent = value || "—";
+    el.classList.toggle("is-empty", !value);
+  }
+  document.getElementById("title").textContent = team.title || "포켓몬 파티";
+  document.getElementById("subtitle").textContent = team.subtitle || "MY POKÉMON PARTY";
+  const pokemon = (team.pokemon || []).filter(p => p.enabled !== false).slice(0,6);
+  document.getElementById("counter").textContent = `${pokemon.length} / 6`;
+  const container = document.getElementById("team");
+  container.replaceChildren(...pokemon.map(buildCard));
+  if (pokemon.length === 0) {
+    const empty = document.createElement("div"); empty.className="empty";
+    empty.textContent = "팀 데이터 영역에 포켓몬을 추가해 주세요.";
+    container.append(empty);
+  }
+  document.title = `${team.title || "포켓몬 파티"} · 포켓몬 카드`;
+}
+const teamIds = Object.keys(TEAMS);
+const selector = document.getElementById("team-select");
+if (teamIds.length > 1) {
+  selector.hidden = false;
+  teamIds.forEach(id => {
+    const el = document.createElement("option"); el.value=id;
+    el.textContent = TEAMS[id].title || id; selector.append(el);
+  });
+}
+const searchId = new URLSearchParams(window.location.search).get("team");
+const currentId = teamIds.includes(searchId) ? searchId : (teamIds.includes(DEFAULT_TEAM) ? DEFAULT_TEAM : teamIds[0]);
+selector.value = currentId;
+selector.addEventListener("change", () => {
+  renderTeam(selector.value);
+  try { const u=new URL(window.location.href); u.searchParams.set("team",selector.value); history.replaceState(null,"",u.href); } catch (_) {}
+});
+renderTeam(currentId);
+requestAnimationFrame(() => document.querySelectorAll('.art').forEach(normalizeSprite));
+window.addEventListener('resize', () => document.querySelectorAll('.art').forEach(normalizeSprite));
+</script>
+</body>
+</html>
