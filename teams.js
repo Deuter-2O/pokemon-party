@@ -1,13 +1,15 @@
 // =====================================================================
-// v10 데이터 안내
+// v11 데이터 안내
 // =====================================================================
 // TRAINERS: 트레이너 한 명당 한 번만 이름·계급을 등록합니다.
 // TEAMS: 대결 1회당 하나씩 등록합니다. 같은 사람의 재대결은 동일 trainerId 사용.
-// battleType(예: "싱글 배틀", "더블 배틀")은 필수이며, battleLabel은 선택입니다.
+// battle.format(예: "싱글 배틀", "더블 배틀") 필수, battle.rules(특수 규칙) 선택.
+// 같은 트레이너의 파티가 둘 이상일 때만 battleLabel을 드롭다운에 사용합니다.
+// rewards: ["상금", "배지", "아이템"] 형식으로 0개 이상의 승리 보상을 입력합니다.
 // 포켓몬의 form(예: "알로라의 모습")은 선택입니다. 없으면 화면에도 표시되지 않습니다.
 // 팀 ID는 GitHub Pages 주소의 ?team= 뒤에 넣습니다.
 // 이미지 경로는 기존과 같이 G04/0407_0f.png 형식으로 작성합니다.
-// 아래 인물·장소·보상은 기능 검증을 위한 가상 데이터입니다.
+// 아래 인물·장소·보상·특수 규칙은 기능 검증을 위한 가상 데이터입니다.
 // A팀의 일부 이름·이미지 불일치는 v9의 의도적 테스트 상태를 유지합니다.
 // =====================================================================
 
@@ -21,12 +23,10 @@ const DEFAULT_TEAM = "main";
 const TEAMS = {
   main: {
     trainerId: "trainer_a",
-    title: "기본 파티 · 연습 데이터",
-    subtitle: "NPC TRAINER PARTY",
-    battleLabel: "첫 대결",
-    battleType: "싱글 배틀",
+    battleLabel: "첫 대결", // 이 트레이너에게는 파티가 2개이므로 선택 메뉴에 표시됩니다.
+    battle: { format: "싱글 배틀", rules: [] },
     location: "시험용 체육관",
-    reward: "4,000원",
+    rewards: ["4,000원"],
     pokemon: [
       {
         enabled: true,
@@ -148,12 +148,10 @@ const TEAMS = {
   // 동일 트레이너의 재대결: 다른 팀 ID지만 같은 trainerId를 공유합니다.
   main_rematch: {
     trainerId: "trainer_a",
-    title: "강화 파티 · 연습 데이터",
-    subtitle: "NPC TRAINER PARTY",
     battleLabel: "재대결",
-    battleType: "더블 배틀",
+    battle: { format: "더블 배틀", rules: ["회복 금지"] },
     location: "시험용 체육관",
-    reward: "8,000원",
+    rewards: ["8,000원", "○○배지", "기술머신 24"],
     pokemon: [
       {
         enabled: true,
@@ -276,12 +274,10 @@ const TEAMS = {
   // 레벨 50은 화면 테스트용 값이며 특성·도구·기술·육성 정보는 미입력입니다.
   leader02: {
     trainerId: "trainer_b",
-    title: "이미지 확인용 파티",
-    subtitle: "NPC TRAINER PARTY",
-    battleLabel: "첫 대결",
-    battleType: "싱글 배틀",
+    // 단 한 번 대결하는 트레이너는 battleLabel을 생략해도 됩니다.
+    battle: { format: "싱글 배틀", rules: [] },
     location: "시험용 마을",
-    reward: "",
+    rewards: [],
     pokemon: [
       {
         enabled: true,
