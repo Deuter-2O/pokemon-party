@@ -1,6 +1,16 @@
 // =====================================================================
-// v12 데이터 안내
+// v13 데이터 안내
 // =====================================================================
+// v12의 TRAINERS와 기존 TEAMS는 그대로 작동하며 기존 URL도 유지됩니다.
+// 야생 포켓몬은 TEAMS에 encounterType: "wild"를 지정하세요.
+// wild: { name: "보스명", category: "보스 포켓몬", wildId: "동일 보스 식별자" }
+// wild.name을 생략하고 포켓몬이 한 마리이면 포켓몬 이름을 상단 제목으로 사용합니다.
+// wild.category 생략 시 "야생 포켓몬"으로 표시됩니다.
+// 동일 wildId의 조우가 2개 이상이면 그 조우들끼리만 드롭다운으로 묶입니다.
+// 야생에서는 battle.format을 생략하면 "야생 배틀"이 기본 표시됩니다.
+// 야생의 rewards는 "획득 보상"으로 표시되며, 없는 경우 []로 입력합니다.
+// 'N / 6'은 야생에서 'N마리'로 표시됩니다.
+// 모든 야생 예시의 이름, 장소, 규칙, 보상은 화면 확인용 가상 데이터입니다.
 // TRAINERS: 트레이너 한 명당 한 번만 이름·계급을 등록합니다.
 // TEAMS: 대결 1회당 하나씩 등록합니다. 같은 사람의 재대결은 동일 trainerId 사용.
 // battle.format(예: "싱글 배틀", "더블 배틀") 필수. battle.rules는 문자열 또는 강조 객체의 배열입니다.
@@ -24,6 +34,91 @@ const TRAINERS = {
 const DEFAULT_TEAM = "main";
 
 const TEAMS = {
+
+// ───────────────────── v13: 야생 포켓몬 조우 ─────────────────────
+wild_roserade: {
+  encounterType: "wild", // 이 설정이 있으면 trainerId가 필요하지 않습니다.
+  wild: { name: "로즈레이드", category: "야생 포켓몬", wildId: "wild_roserade" },
+  // 일반 야생 조우는 전투 방식 생략 가능: 자동으로 "야생 배틀"을 표시합니다.
+  battle: { rules: [] },
+  location: "시험용 숲",
+  rewards: [],
+  pokemon: [
+    {
+      enabled: true, name: "로즈레이드", gender: "", level: 42,
+      image: "G04/0407_0f.png", types: ["풀", "독"], teraType: "",
+      ability: {text: "미입력", bold: false}, item: {text: "없음", bold: false},
+      moves: [
+        {text: "기술 미입력", type: "", bold: false},
+        {text: "기술 미입력", type: "", bold: false},
+        {text: "기술 미입력", type: "", bold: false},
+        {text: "기술 미입력", type: "", bold: false}
+      ],
+      training: {
+        nature: {text: "미입력", bold: false},
+        iv: {text: "미입력", bold: false},
+        ev: {text: "미입력", bold: false}
+      }
+    }
+  ]
+},
+
+// ───────────────────── v13: 야생 보스 조우 ──────────────────────
+wild_boss: {
+  encounterType: "wild",
+  wild: { name: "한카리아스", category: "보스 포켓몬", wildId: "cave_boss" },
+  battleLabel: "첫 조우",
+  battle: { format: "보스 배틀", rules: [{text: "회복 금지", highlight: true}] },
+  location: "시험용 동굴",
+  rewards: ["시험용 보상", "시험용 특별 아이템"],
+  pokemon: [
+    {
+      enabled: true, name: "한카리아스", gender: "", level: 80, levelHighlight: true,
+      image: "G04/0445_0.png", types: ["드래곤", "땅"], teraType: "",
+      ability: {text: "미입력", bold: false}, item: {text: "없음", bold: false},
+      moves: [
+        {text: "기술 미입력", type: "", bold: false},
+        {text: "기술 미입력", type: "", bold: false},
+        {text: "기술 미입력", type: "", bold: false},
+        {text: "기술 미입력", type: "", bold: false}
+      ],
+      training: {
+        nature: {text: "미입력", bold: false},
+        iv: {text: "미입력", bold: false},
+        ev: {text: "미입력", bold: false}
+      }
+    }
+  ]
+},
+
+// 같은 보스의 다른 조우: wildId를 공유하므로 해당 보스의 메뉴에만 표시됩니다.
+wild_boss_rematch: {
+  encounterType: "wild",
+  wild: { name: "한카리아스", category: "보스 포켓몬", wildId: "cave_boss" },
+  battleLabel: "재도전",
+  battle: { format: "보스 배틀", rules: ["회복 금지", {text: "교체 금지", highlight: true}] },
+  location: "시험용 동굴",
+  rewards: ["시험용 특별 보상"],
+  pokemon: [
+    {
+      enabled: true, name: "한카리아스", gender: "", level: 85, levelHighlight: true,
+      image: "G04/0445_0.png", types: ["드래곤", "땅"], teraType: "",
+      ability: {text: "미입력", bold: false}, item: {text: "없음", bold: false},
+      moves: [
+        {text: "기술 미입력", type: "", bold: false},
+        {text: "기술 미입력", type: "", bold: false},
+        {text: "기술 미입력", type: "", bold: false},
+        {text: "기술 미입력", type: "", bold: false}
+      ],
+      training: {
+        nature: {text: "미입력", bold: false},
+        iv: {text: "미입력", bold: false},
+        ev: {text: "미입력", bold: false}
+      }
+    }
+  ]
+},
+
   main: {
     trainerId: "trainer_a",
     battleLabel: "첫 대결", // 이 트레이너에게는 파티가 2개이므로 선택 메뉴에 표시됩니다.

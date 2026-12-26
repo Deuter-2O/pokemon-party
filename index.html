@@ -3,18 +3,17 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>포켓몬 파티 · GitHub Pages v12</title>
+<title>포켓몬 대전 및 야생 조우 · GitHub Pages v13</title>
 
 <!-- ================================================================
-  v12: 드롭다운과 N/6을 가로 한 줄에 배치합니다.
-  특수 규칙은 승리 보상과 동일한 텍스트 스타일로 나열합니다.
-  battle.rules 안의 {text, highlight} 및 포켓몬별 levelHighlight를 지원합니다.
-  강조 색상은 CSS의 --highlight-color 변수에서 조정합니다.
-  승리 보상은 rewards 배열에 0개 이상 기록합니다.
-  TRAINERS(트레이너 공통 정보) 및 TEAMS(대결별 파티)는 teams.js에서 관리합니다.
-  index.html과 teams.js를 GitHub 저장소의 README.md와 같은 위치에 두세요.
-  같은 trainerId의 대결이 2개 이상일 때만 선택 메뉴가 나타납니다.
-  이미지는 기존 pokemon-party/sprites/ 폴더를 그대로 사용합니다.
+  v13: 기존 트레이너 파티와 야생 포켓몬/야생 보스 조우를 함께 지원합니다.
+  TEAMS 안에 encounterType: "wild"와 wild: {name, category, wildId}를 추가하면
+  트레이너 정보 없이 야생 조우로 렌더링됩니다. 기존 팀은 수정할 필요가 없습니다.
+  야생에서는 1 / 6 대신 1마리, 승리 보상 대신 획득 보상을 표시합니다.
+  같은 wildId를 쓰는 조우만 같은 선택 메뉴에 표시됩니다.
+  특수 규칙, 레벨 강조, 복수 보상, 포켓몬 카드 등 v12 기능은 유지합니다.
+  index.html과 teams.js를 README.md와 같은 위치에 두고
+  기존 pokemon-party/sprites/ 폴더를 그대로 사용합니다.
 ================================================================ -->
 <script src="./teams.js"></script>
 <script>
@@ -80,10 +79,10 @@ const IMAGE_DISPLAY = { targetArea: 13600, sidePadding: 8 };
 html { font-family:Pretendard,"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif; color:var(--ink); background:#f8fafc; }
 body { margin:0; }
 .app { width:100%; max-width:1100px; margin:auto; padding:15px; }
-/* 왼쪽에는 트레이너, 오른쪽에는 파티 선택과 N/6을 한 줄로 표시합니다. */
+/* 왼쪽에는 트레이너 또는 야생 조우, 오른쪽에는 같은 대상의 선택 메뉴와 인원을 표시합니다. */
 .team-select { font:inherit; font-size:13px; width:140px; min-width:0; flex:0 1 140px; border-radius:8px; border:1px solid var(--border); padding:7px 9px; color:var(--ink); background:#fff; }
 .party-count { display:inline-block; flex:0 0 auto; font-size:12px; font-weight:750; color:#54657d; background:#e8eef7; padding:6px 11px; border-radius:100px; white-space:nowrap; font-variant-numeric:tabular-nums; }
-/* 트레이너는 독립된 상단 행, 대전 정보/장소/승리 보상은 3등분으로 배치합니다. */
+/* 대상(트레이너 또는 야생 포켓몬)은 상단 행, 대전 정보/장소/보상은 3등분으로 배치합니다. */
 .trainer-panel { background:#fff; border:1px solid var(--border); border-radius:12px; overflow:hidden; margin:0 0 13px; box-shadow:0 2px 9px rgba(31,52,82,.035); }
 .trainer-identity { padding:14px 16px 13px; display:flex; align-items:center; justify-content:space-between; gap:14px; }
 .trainer-heading { min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
@@ -105,6 +104,8 @@ body { margin:0; }
 .reward-item { color:var(--ink); font-size:15px; font-weight:800; line-height:1.35; overflow-wrap:anywhere; }
 .reward-item.is-empty { color:#9aa7b8; font-weight:600; }
 .team { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; align-items:start; }
+/* 야생 포켓몬이 한 마리라면 카드 하나를 화면 중앙에 배치합니다. */
+.team.is-single-wild { width:100%; max-width:380px; margin-inline:auto; grid-template-columns:minmax(0,1fr); }
 .pokemon-card { position:relative; min-width:0; overflow:hidden; background:#fff; border:1px solid var(--border); border-radius:12px; box-shadow:0 2px 9px rgba(31,52,82,.04); }
 /* 이미지와 이름/레벨/타입을 좌우 50:50 배치합니다.
    좌측 이미지 슬롯은 항상 가로:세로 1:1이며, 우측 정보가 길어져도 늘어나지 않습니다. */
@@ -186,18 +187,18 @@ body { margin:0; }
 <!-- ====================== ④ HTML 본체 — 구조 변경 시만 수정 ====================== -->
 <body>
 <main class="app">
-  <section class="trainer-panel" id="trainer-panel" aria-label="트레이너 및 대전 정보">
+  <section class="trainer-panel" id="trainer-panel" aria-label="대상 및 대전 정보">
     <div class="trainer-identity">
       <div class="trainer-heading">
         <div class="trainer-class" id="trainer-class" hidden></div>
         <h1 class="trainer-name" id="trainer-name">—</h1>
       </div>
       <div class="trainer-actions">
-        <select class="team-select" id="team-select" aria-label="이 트레이너의 파티 선택" hidden></select>
+        <select class="team-select" id="team-select" aria-label="같은 대상의 대결 또는 조우 선택" hidden></select>
         <span class="party-count" id="counter" aria-label="표시된 포켓몬 수">4 / 6</span>
       </div>
     </div>
-    <div class="battle-fields" aria-label="대전 정보, 장소, 승리 보상">
+    <div class="battle-fields" aria-label="대전 정보, 장소, 보상">
       <div class="battle-field">
         <span class="battle-field-label">대전 정보</span>
         <span class="battle-type" id="battle-type">—</span>
@@ -208,12 +209,12 @@ body { margin:0; }
         <span class="battle-field-value" id="trainer-location">—</span>
       </div>
       <div class="battle-field">
-        <span class="battle-field-label">승리 보상</span>
+        <span class="battle-field-label" id="reward-label">승리 보상</span>
         <div class="reward-list" id="trainer-rewards"></div>
       </div>
     </div>
   </section>
-  <section class="team" id="team" aria-label="포켓몬 파티"></section>
+  <section class="team" id="team" aria-label="포켓몬 목록"></section>
   <div class="empty" id="team-error" role="alert" hidden></div>
 </main>
 
@@ -357,7 +358,9 @@ function buildCard(p) {
   writeEmphasis(field("ev"), p.training?.ev);
   return card;
 }
-// 데이터와 화면을 분리했습니다. 팀을 바꿔도 동일한 트레이너 소속 파티만 메뉴에 나타납니다.
+
+// 트레이너 및 야생 조우는 동일한 카드 UI와 대전 정보 패널을 공유합니다.
+// 각 트레이너의 파티, 각 야생 보스의 재도전은 서로의 선택 목록에 섞이지 않습니다.
 const selector = document.getElementById("team-select");
 const teamIds = Object.keys(TEAMS);
 const teamContainer = document.getElementById("team");
@@ -375,11 +378,24 @@ function setInfoText(id, value) {
   element.textContent = text || "—";
   element.classList.toggle("is-empty", !text);
 }
-function configureTeamSelector(currentTeamId, trainerId) {
-  const siblings = teamIds.filter(id => TEAMS[id]?.trainerId === trainerId);
+// encounterType 생략은 기존 v12와 똑같이 트레이너 파티로 처리합니다.
+function encounterKind(team) {
+  return team?.encounterType === "wild" ? "wild" : "trainer";
+}
+function groupKey(team, id) {
+  if (encounterKind(team) === "wild") {
+    // 야생 조우의 wildId를 생략하면 해당 조우 하나만 독립적으로 표시됩니다.
+    const wildId = String(team.wild?.wildId ?? "").trim();
+    return `wild:${wildId || id}`;
+  }
+  return `trainer:${String(team?.trainerId ?? "")}`;
+}
+function configureTeamSelector(currentTeamId) {
+  const key = groupKey(TEAMS[currentTeamId], currentTeamId);
+  const siblings = teamIds.filter(id => groupKey(TEAMS[id], id) === key);
   selector.replaceChildren();
   selector.hidden = siblings.length <= 1;
-  if (siblings.length <= 1) return;
+  if (siblings.length <= 1) return siblings.length;
   for (const id of siblings) {
     const option = document.createElement("option");
     option.value = id;
@@ -387,41 +403,63 @@ function configureTeamSelector(currentTeamId, trainerId) {
     selector.append(option);
   }
   selector.value = currentTeamId;
+  return siblings.length;
 }
 function showTeamError(message) {
   document.getElementById("trainer-panel").hidden = true;
   document.getElementById("counter").hidden = true;
   selector.hidden = true;
   teamContainer.replaceChildren();
+  teamContainer.classList.remove("is-single-wild");
   teamError.hidden = false;
   teamError.textContent = message;
-  document.title = "파티를 찾을 수 없습니다 · 포켓몬 카드";
+  document.title = "대결 정보를 찾을 수 없습니다 · 포켓몬 카드";
 }
 function renderTeam(id) {
   const team = Object.prototype.hasOwnProperty.call(TEAMS, id) ? TEAMS[id] : null;
   if (!team) {
-    showTeamError(`파티 ID '${id}'에 해당하는 데이터가 없습니다. 주소의 ?team= 값을 확인해 주세요.`);
+    showTeamError(`ID '${id}'에 해당하는 데이터가 없습니다. 주소의 ?team= 값을 확인해 주세요.`);
     return;
   }
-  const trainer = TRAINERS[team.trainerId];
-  if (!trainer) {
-    showTeamError(`'${id}' 파티의 trainerId에 해당하는 트레이너 정보가 없습니다.`);
+  if (team.encounterType != null && !["trainer", "wild"].includes(team.encounterType)) {
+    showTeamError(`'${id}'의 encounterType은 trainer 또는 wild여야 합니다.`);
     return;
   }
-  if (!String(team.battle?.format ?? "").trim()) {
+  const kind = encounterKind(team);
+  const isWild = kind === "wild";
+  const pokemon = (Array.isArray(team.pokemon) ? team.pokemon : [])
+    .filter(p => p && p.enabled !== false).slice(0,6);
+  let displayName, displayClass;
+  if (isWild) {
+    const wild = team.wild ?? {};
+    displayName = String(wild.name ?? "").trim()
+      || (pokemon.length === 1 ? String(pokemon[0].name ?? "").trim() : "")
+      || "야생 포켓몬 무리";
+    displayClass = String(wild.category ?? "").trim() || "야생 포켓몬";
+  } else {
+    const trainer = TRAINERS[team.trainerId];
+    if (!trainer) {
+      showTeamError(`'${id}' 파티의 trainerId에 해당하는 트레이너 정보가 없습니다.`);
+      return;
+    }
+    displayName = trainer.name;
+    displayClass = trainer.trainerClass;
+  }
+  const format = String(team.battle?.format ?? "").trim() || (isWild ? "야생 배틀" : "");
+  if (!format) {
     showTeamError(`'${id}' 파티의 배틀 방식(battle.format)을 입력해 주세요.`);
     return;
   }
   document.getElementById("trainer-panel").hidden = false;
   document.getElementById("counter").hidden = false;
   teamError.hidden = true;
-  setOptionalText("trainer-class", trainer.trainerClass);
-  setInfoText("trainer-name", trainer.name);
-  document.getElementById("battle-type").textContent = team.battle.format;
+  setOptionalText("trainer-class", displayClass);
+  setInfoText("trainer-name", displayName);
+  document.getElementById("battle-type").textContent = format;
+
   const rulesBox = document.getElementById("battle-rules");
-  // 일반 문자열과 개별 강조 객체를 혼합해 사용할 수 있습니다.
-  // 예: ["교체 금지", { text: "회복 금지", highlight: true }]
-  const rules = Array.isArray(team.battle.rules)
+  // 일반 문자열과 개별 강조 객체를 혼합할 수 있습니다.
+  const rules = Array.isArray(team.battle?.rules)
     ? team.battle.rules.map(rule => {
         if (typeof rule === "string") return { text: rule.trim(), highlight: false };
         if (rule && typeof rule === "object") {
@@ -439,6 +477,7 @@ function renderTeam(id) {
   }));
   rulesBox.hidden = rules.length === 0;
   setInfoText("trainer-location", team.location);
+  document.getElementById("reward-label").textContent = isWild ? "획득 보상" : "승리 보상";
   const rewardsBox = document.getElementById("trainer-rewards");
   const rewards = Array.isArray(team.rewards)
     ? team.rewards.map(x => String(x ?? "").trim()).filter(Boolean)
@@ -450,19 +489,20 @@ function renderTeam(id) {
     el.textContent = reward;
     return el;
   }));
-  const pokemon = (team.pokemon || []).filter(p => p.enabled !== false).slice(0,6);
-  document.getElementById("counter").textContent = `${pokemon.length} / 6`;
+
+  const counter = document.getElementById("counter");
+  counter.textContent = isWild ? `${pokemon.length}마리` : `${pokemon.length} / 6`;
+  teamContainer.classList.toggle("is-single-wild", isWild && pokemon.length === 1);
   teamContainer.replaceChildren(...pokemon.map(buildCard));
   if (pokemon.length === 0) {
     const empty = document.createElement("div");
     empty.className = "empty";
-    empty.textContent = "이 대결에 표시할 포켓몬이 없습니다.";
+    empty.textContent = isWild ? "이 조우에 표시할 포켓몬이 없습니다." : "이 대결에 표시할 포켓몬이 없습니다.";
     teamContainer.append(empty);
   }
-  configureTeamSelector(id, team.trainerId);
-  const sameTrainerTeams = teamIds.filter(teamId => TEAMS[teamId]?.trainerId === team.trainerId);
-  const battleCaption = sameTrainerTeams.length > 1 && team.battleLabel ? ` · ${team.battleLabel}` : "";
-  document.title = `${trainer.name || "트레이너"}${battleCaption} · 포켓몬 파티`;
+  const relatedCount = configureTeamSelector(id);
+  const battleCaption = relatedCount > 1 && team.battleLabel ? ` · ${team.battleLabel}` : "";
+  document.title = `${displayName || "포켓몬"}${battleCaption} · ${isWild ? "야생 조우" : "포켓몬 파티"}`;
   requestAnimationFrame(() => document.querySelectorAll('.art').forEach(normalizeSprite));
 }
 // URL의 team ID가 잘못되었을 때 다른 트레이너의 파티를 대체 표시하지 않습니다.
