@@ -1,9 +1,12 @@
 // =====================================================================
-// v11 데이터 안내
+// v12 데이터 안내
 // =====================================================================
 // TRAINERS: 트레이너 한 명당 한 번만 이름·계급을 등록합니다.
 // TEAMS: 대결 1회당 하나씩 등록합니다. 같은 사람의 재대결은 동일 trainerId 사용.
-// battle.format(예: "싱글 배틀", "더블 배틀") 필수, battle.rules(특수 규칙) 선택.
+// battle.format(예: "싱글 배틀", "더블 배틀") 필수. battle.rules는 문자열 또는 강조 객체의 배열입니다.
+// 예: rules: ["교체 금지", { text: "회복 금지", highlight: true }]
+// 강조 색상은 index.html의 --highlight-color 변수에서 관리합니다.
+// 레벨 강조는 포켓몬 데이터에 levelHighlight: true를 추가합니다.
 // 같은 트레이너의 파티가 둘 이상일 때만 battleLabel을 드롭다운에 사용합니다.
 // rewards: ["상금", "배지", "아이템"] 형식으로 0개 이상의 승리 보상을 입력합니다.
 // 포켓몬의 form(예: "알로라의 모습")은 선택입니다. 없으면 화면에도 표시되지 않습니다.
@@ -149,13 +152,13 @@ const TEAMS = {
   main_rematch: {
     trainerId: "trainer_a",
     battleLabel: "재대결",
-    battle: { format: "더블 배틀", rules: ["회복 금지"] },
+    battle: { format: "더블 배틀", rules: [{ text: "회복 금지", highlight: true }] },
     location: "시험용 체육관",
     rewards: ["8,000원", "○○배지", "기술머신 24"],
     pokemon: [
       {
         enabled: true,
-        name: "망나뇽", gender: "♂", level: 80,
+        name: "망나뇽", gender: "♂", level: 80, levelHighlight: true,
         image: "G04/0407_0f.png",
         types: ["드래곤", "비행"], teraType: "",
         ability: { text: "멀티스케일", bold: true },
